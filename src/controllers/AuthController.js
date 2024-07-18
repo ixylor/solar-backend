@@ -49,6 +49,13 @@ module.exports = {
       if (isUserExists) {
         return HandleError(res, "Email already exists!");
       }
+      isUserExists = await IsExistsOne({
+        model: User,
+        where: { phone },
+      });
+      if (isUserExists) {
+        return HandleError(res, "phone already exists!");
+      }
       const password_hash = await bcrypt.hash(password, saltRounds);
 
       const createUser = await Insert({
