@@ -7,6 +7,7 @@ const {
   Customer,
   Employee,
   OTPModel,
+  Purches,
 } = require("../models");
 const saltRounds = 10;
 const {
@@ -31,11 +32,62 @@ const {
 } = require("./BaseController");
 
 module.exports = {
-  Login: async (req, res, next) => {
+  Purchage: async (req, res, next) => {
     try {
-      const { email = "", password = "" } = req.body;
+      const {
+        productData,
+        user,
+        instamentOne,
+        instamentTwo,
+        instamentThree,
+        instamentFour,
+      } = req.body;
 
-      return HandleSuccess(res, userData);
+      if (!user) {
+        return HandleError(res, "Please enter the user !");
+      }
+
+      if (!productData) {
+        return HandleError(res, "product Data missing!");
+      }
+
+      const order = await Insert({
+        model: Purches,
+        data: {
+          productData,
+          user,
+          instamentOne,
+          instamentTwo,
+          instamentThree,
+          instamentFour,
+        },
+      });
+
+      if (!order) {
+        return HandleError(res, "Failed to Register !");
+      }
+
+      return HandleSuccess(res, order);
+    } catch (err) {
+      HandleServerError(res, req, err);
+    }
+  },
+  GetRecentPurchases: async (req, res, next) => {
+    try {
+      const { userId } = req.params;
+      if (!userId) {
+        return HandleError(res, "Please enter the user ID!");
+      }
+      const recentPurchases = await Find({
+        model: Purches,
+        where: { user: userId },
+        sort: { createdAt: -1 },
+        limit: 1,
+      });
+      if (!recentPurchases) {
+        return HandleError(res, "No recent purchases found!");
+      }
+      return HandleSuccess(res, recentPurchases);
     } catch (err) {
       HandleServerError(res, req, err);
     }

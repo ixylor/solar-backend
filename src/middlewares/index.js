@@ -1,4 +1,3 @@
-const DBMigration = require("./dbMigration");
 const jwt = require("jsonwebtoken");
 const Config = require("../config/vars");
 const {
@@ -30,5 +29,3 @@ const VerifyToken = (req, res, next) => {
 };
 
 exports.VerifyToken = VerifyToken;
-
-exports.DBMigration = DBMigration;

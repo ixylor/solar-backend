@@ -1,7 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Config = require("../config/vars");
-const { User } = require("../models");
+const { User, Contact, PartnerRequest } = require("../models");
 const saltRounds = 10;
 
 const { secret, tokenExpiryLimit } = require("../config/vars");
@@ -128,6 +128,74 @@ module.exports = {
         active_session_refresh_token: updateData.active_session_refresh_token,
       };
       return HandleSuccess(res, useInfo);
+    } catch (error) {
+      return HandleServerError(res, req, error);
+    }
+  },
+  ContactUs: async (req, res, next) => {
+    try {
+      const { name, phone, email, state, city, subject, message, intrest } =
+        req.body;
+      if (!ValidateAlphanumeric(name.trim()))
+        return HandleError(res, "Please enter a valid name!");
+      if (!ValidateMobile(phone.trim()))
+        return HandleError(res, "Please enter a valid phone number!");
+      if (!ValidateEmail(email.trim()))
+        return HandleError(
+          res,
+          "Please enter a valid email id i.e abc@gmail.com"
+        );
+      if (!ValidateLength(name, 2, 50))
+        return HandleError(res, "Name should be between 2 and 50 characters!");
+      if (!ValidateLength(phone, 10, 15))
+        return HandleError(
+          res,
+          "Phone number should be between 10 and 15 digits!"
+        );
+
+      const createContact = await Insert({
+        model: Contact,
+        data: { name, phone, email, state, city, subject, message, intrest },
+      });
+      if (!createContact) {
+        return HandleError(res, "Failed to send message!");
+      }
+      return HandleSuccess(res, createContact);
+    } catch (error) {
+      return HandleServerError(res, req, error);
+    }
+  },
+  // create one for inserting partner request fileds are fullname email phone address adhar pan and intrsested in
+  PartnerRequest: async (req, res, next) => {
+    try {
+      const { fullname, email, phone, adhar, pan, intrestedIn } = req.body;
+
+      if (!ValidateMobile(phone.trim()))
+        return HandleError(res, "Please enter a valid phone number!");
+      if (!ValidateEmail(email.trim()))
+        return HandleError(
+          res,
+          "Please enter a valid email id i.e abc@gmail.com"
+        );
+      if (!ValidateLength(fullname, 2, 50))
+        return HandleError(res, "Name should be between 2 and 50 characters!");
+      if (!ValidateLength(phone, 10, 15))
+        return HandleError(
+          res,
+          "Phone number should be between 10 and 15 digits!"
+        );
+      if (!ValidateLength(adhar, 12, 12))
+        return HandleError(res, "Adhar number should be 12 digits!");
+      if (!ValidateLength(pan, 10, 10))
+        return HandleError(res, "Pan number should be 10 digits!");
+      const createPartnerRequest = await Insert({
+        model: PartnerRequest,
+        data: { fullname, email, phone, adhar, pan, intrestedIn },
+      });
+      if (!createPartnerRequest) {
+        return HandleError(res, "Failed to send message!");
+      }
+      return HandleSuccess(res, createPartnerRequest);
     } catch (error) {
       return HandleServerError(res, req, error);
     }
