@@ -168,7 +168,8 @@ module.exports = {
   // create one for inserting partner request fileds are fullname email phone address adhar pan and intrsested in
   PartnerRequest: async (req, res, next) => {
     try {
-      const { fullname, email, phone, adhar, pan, intrestedIn } = req.body;
+      const { fullname, email, phone, adhar, pan, intrestedIn, address } =
+        req.body;
 
       if (!ValidateMobile(phone.trim()))
         return HandleError(res, "Please enter a valid phone number!");
@@ -177,20 +178,18 @@ module.exports = {
           res,
           "Please enter a valid email id i.e abc@gmail.com"
         );
-      if (!ValidateLength(fullname, 2, 50))
-        return HandleError(res, "Name should be between 2 and 50 characters!");
-      if (!ValidateLength(phone, 10, 15))
-        return HandleError(
-          res,
-          "Phone number should be between 10 and 15 digits!"
-        );
-      if (!ValidateLength(adhar, 12, 12))
-        return HandleError(res, "Adhar number should be 12 digits!");
-      if (!ValidateLength(pan, 10, 10))
-        return HandleError(res, "Pan number should be 10 digits!");
+
       const createPartnerRequest = await Insert({
         model: PartnerRequest,
-        data: { fullname, email, phone, adhar, pan, intrestedIn },
+        data: {
+          name: fullname,
+          email,
+          phone,
+          adhar,
+          pan,
+          intrestedIn,
+          address,
+        },
       });
       if (!createPartnerRequest) {
         return HandleError(res, "Failed to send message!");

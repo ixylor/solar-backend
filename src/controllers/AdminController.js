@@ -36,14 +36,10 @@ const {
 module.exports = {
   AddUser: async (req, res, next) => {
     try {
-      const { name, phone, email, password, confirmPassword, role } = req.body;
+      const { name, phone, email, password, role } = req.body;
 
       if (password === "") {
         return HandleError(res, "Please enter the password !");
-      }
-
-      if (password !== confirmPassword) {
-        return HandleError(res, "Password do not match !");
       }
 
       if (!ValidateEmail(email.trim())) {
@@ -299,6 +295,7 @@ module.exports = {
     try {
       const purchases = await Find({
         model: Purches,
+        populate: "user",
       });
       if (!purchases || purchases.length === 0)
         return HandleError(res, "No Purchases found!");
